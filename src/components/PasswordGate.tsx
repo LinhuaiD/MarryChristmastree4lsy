@@ -71,15 +71,8 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
       <div className="gate-card">
-        <div className="gate-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="4" y="10" width="16" height="11" rx="2.5" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-            <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
-          </svg>
-        </div>
-        <h1 className="gate-title">璀璨圣诞树</h1>
-        <p className="gate-sub">请输入访问密码</p>
+        <div className="gate-icon" aria-hidden="true"><span className="gate-tree">🎄</span></div>
+        <h1 className="gate-title">Marry Christmas</h1>
         <form className="gate-form" onSubmit={submit}>
           <input
             ref={inputRef}

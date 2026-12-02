@@ -20,9 +20,9 @@ const SPIN = 0.12
 /** 手持轻微晃动幅度（角度 rad / 平移 世界单位），克制不显眼 */
 const HANDSHAKE_ROT = 0.014
 const HANDSHAKE_POS = 0.014
-/** OK 手势聚焦：相纸飞到镜头前的距离与放大倍率（沿用原相册切照片的手感） */
+/** OK 手势聚焦：相纸飞到镜头前的距离与放大倍率 */
 const FOCUS_DISTANCE = 5.2
-const FOCUS_SCALE = 1.35
+const FOCUS_SCALE = 2
 /** 聚焦时其余相纸的暗度（乘到材质颜色上） */
 const DIM_LEVEL = 0.3
 /** 起始角度相位，避开正前方镜头 */
@@ -257,10 +257,11 @@ export default function PolaroidFrames({ photos }: Props) {
     // 收敛系数必须基于时间而非固定每帧（2026-12-01 修复「捏合→握拳没有过渡」）。
     // 旧代码 k=0.12/帧：headless 8fps 下要 2.6s 看着很平滑，但真机 60fps 下
     // 同样帧数只要 0.35s，肉眼就是瞬间跳回。改成指数收敛 1-exp(-rate*dt)，
-    // 过渡时长与帧率无关；rate=4 → 到 95% 约 0.75s，与粒子回收(4*dt)一致，
-    // 让相纸收回环绕与粒子回收同步。delta clamp 0.1 防切后台恢复的大跳。
+    // 过渡时长与帧率无关。delta clamp 0.1 防切后台恢复的大跳。
+    // 2026-12-01 用户要求：捏合聚焦展示加速（rate=10 → 到 95% 约 0.3s）。
+    // 只让当前展示的那张加速；其余相纸变暗、以及握拳/手离开后的收回仍用 rate=4
+    // （约 0.75s）保持与粒子回收同步。故 rate 在每张相纸循环内按 focused===i 选取。
     const dt = Math.min(delta, 0.1)
-    const k = 1 - Math.exp(-4 * dt)
     camera.getWorldDirection(tmp.dir)
     // 镜头前 FOCUS_DISTANCE 处（避免贴到 near plane）
     tmp.focusPos.copy(camera.position).addScaledVector(tmp.dir, FOCUS_DISTANCE)
@@ -298,6 +299,8 @@ export default function PolaroidFrames({ photos }: Props) {
         tmp.targetQuat.setFromEuler(tmp.euler)
       }
 
+      // 当前展示的那张加速（rate=10）；其余（变暗/环绕/收回）保持 rate=4 与粒子同步
+      const k = 1 - Math.exp(-(focused === i ? 10 : 4) * dt)
       if (!pose.init) {
         // 首帧直接就位，避免相纸从原点飞出来的开场动画
         pose.pos.copy(tmp.targetPos)
@@ -319,7 +322,7 @@ export default function PolaroidFrames({ photos }: Props) {
         const mat = face.material as THREE.MeshBasicMaterial
         const level = focused >= 0 && focused !== i ? DIM_LEVEL : 1
         tmp.color.setRGB(level, level, level)
-        mat.color.lerp(tmp.color, k)
+        mat.color.lerp(tmp.color, 1 - Math.exp(-4 * dt))
       }
     })
   })

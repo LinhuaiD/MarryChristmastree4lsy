@@ -39,7 +39,7 @@ const EMIT_MAX_GAP = 400
 /** 右下角摄像头预览窗默认隐藏（用户 2026-11-27 要求）。
  *  手势状态只靠状态栏那颗绿色指示灯表达；窗口仍完整挂载、video 照常解码出帧，
  *  只是不可见、不可交互。需要恢复预览时把这个常量改成 true 即可。 */
-const HAND_WINDOW_DEFAULT_VISIBLE = false
+const HAND_WINDOW_DEFAULT_VISIBLE = true // 用户要求保留手势预览窗可见（仅窗口，无诊断数据）
 
 export default function HandOverlay({ active, onHandData, onReadyChange, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
